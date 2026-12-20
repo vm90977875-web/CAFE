@@ -194,9 +194,10 @@
 
     <div class="hero-card">
       <div class="shop-name">
-        <span id="shopNameDisplay">Royal Fashion Studio</span>
+        <span id="shopNameDisplay">Our Shop</span>
         <span class="verified-dot">✓</span>
       </div>
+      <div id="scannerBadge" class="badge" style="display:none; margin-top:8px;"></div>
       <div class="offer-banner">
         <div class="offer-title" id="offerBannerTitle">🎁 Instant 20% OFF on Your Bill!</div>
         <div class="offer-sub" id="minBillDisplay" style="display:none;"></div>
@@ -208,7 +209,7 @@
       <div class="field">
         <label for="fullName" id="lblName">Full Name *</label>
         <div class="input-wrap">
-          <input id="fullName" type="text" placeholder="e.g. Aarav Sharma" required />
+          <input id="fullName" type="text" placeholder="Your full name" required />
         </div>
         <div class="err" id="errName">Please enter your full name</div>
       </div>
@@ -296,11 +297,17 @@
     const db = getFirestore(app, DATABASE_ID);
 
     const params = new URLSearchParams(window.location.search);
-    let shopName = params.get("shop") || "Royal Cafe Studio";
+    const hasExplicitOffer = params.has("offer");
+    const hasExplicitMinBill = params.has("minbill");
+    let shopName = params.get("shop") || "Our Shop";
     let offerText = params.get("offer") || "20% OFF";
     let shopWa = sanitizeIndianPhone(params.get("wa") || "");
     let minBill = parseInt(params.get("minbill") || "0", 10) || 0;
     const ownerUid = (params.get("owner") || "").trim();
+    const scannerId = (params.get("scanner") || "").trim();
+    let scannerTitle = (params.get("sname") || "").trim();
+    let couponPrefix = (params.get("prefix") || "").trim().toUpperCase();
+    let scannerPaused = false;
     let lang = params.get("lang") === "hi" ? "hi" : "en";
 
     const copy = {
@@ -364,8 +371,11 @@
     }
 
     function generateCouponCode(offer) {
-      const m = (offer || "").match(/\d+/);
-      const prefix = m ? ((offer || "").includes("%") ? `SAVE${m[0].slice(0,2)}` : `FLAT${m[0].slice(0,3)}`) : "VIP";
+      let prefix = couponPrefix;
+      if (!prefix) {
+        const m = (offer || "").match(/\d+/);
+        prefix = m ? ((offer || "").includes("%") ? `SAVE${m[0].slice(0,2)}` : `FLAT${m[0].slice(0,3)}`) : "VIP";
+      }
       const rand = Math.floor(1000 + Math.random() * 9000);
       return `${prefix}-${rand}`;
     }
@@ -375,6 +385,13 @@
       document.getElementById("tagline").textContent = t.tagline;
       document.getElementById("langBtn").textContent = t.langBtn;
       document.getElementById("shopNameDisplay").textContent = shopName;
+      const badgeEl = document.getElementById("scannerBadge");
+      if (scannerTitle) {
+        badgeEl.style.display = "inline-block";
+        badgeEl.textContent = scannerTitle;
+      } else {
+        badgeEl.style.display = "none";
+      }
       document.getElementById("offerBannerTitle").textContent = t.offerPrefix(offerText);
       const minEl = document.getElementById("minBillDisplay");
       if (minBill > 0) {
@@ -387,7 +404,14 @@
       document.getElementById("lblPhone").textContent = t.lblPhone;
       document.getElementById("lblDob").textContent = t.lblDob;
       document.getElementById("lblAnniv").textContent = t.lblAnniv;
-      document.getElementById("btnUnlockText").textContent = t.btnUnlock;
+      const submitBtn = document.getElementById("submitBtn");
+      if (scannerPaused) {
+        submitBtn.disabled = true;
+        document.getElementById("btnUnlockText").textContent = lang === "hi" ? "यह ऑफर अभी बंद है" : "This QR Offer is Paused";
+      } else {
+        submitBtn.disabled = false;
+        document.getElementById("btnUnlockText").textContent = t.btnUnlock;
+      }
       document.getElementById("errName").textContent = t.errName;
       document.getElementById("errPhone").textContent = t.errPhone;
       document.getElementById("errDob").textContent = t.errDob;
@@ -398,7 +422,6 @@
       document.getElementById("resetBtn").textContent = t.reset;
     }
 
-    // Fetch live offer from Firestore if owner UID is present
     async function syncLiveShopConfig() {
       if (!ownerUid) return;
       try {
@@ -406,10 +429,21 @@
         if (snap.exists()) {
           const data = snap.data();
           if (data.shopName) shopName = data.shopName;
-          if (data.offerText) offerText = data.offerText;
-          if (typeof data.minBillAmount === "number") minBill = data.minBillAmount;
-          renderUI();
+          if (!hasExplicitOffer && data.offerText) offerText = data.offerText;
+          if (!hasExplicitMinBill && typeof data.minBillAmount === "number") minBill = data.minBillAmount;
         }
+        if (scannerId) {
+          const scnSnap = await getDoc(doc(db, "shops", ownerUid, "scanners", scannerId));
+          if (scnSnap.exists()) {
+            const sData = scnSnap.data();
+            if (sData.title) scannerTitle = sData.title;
+            if (sData.offerText) offerText = sData.offerText;
+            if (typeof sData.minBillAmount === "number") minBill = sData.minBillAmount;
+            if (sData.couponPrefix) couponPrefix = sData.couponPrefix.toUpperCase();
+            scannerPaused = sData.isActive === false;
+          }
+        }
+        renderUI();
       } catch (e) {
         console.warn("Using URL shop config fallback:", e);
       }
@@ -465,6 +499,12 @@
           };
           if (anniv && /^\d{4}-\d{2}-\d{2}$/.test(anniv)) {
             payload.anniversary = anniv;
+          }
+          if (scannerId) {
+            payload.scannerId = scannerId.slice(0, 64);
+          }
+          if (scannerTitle) {
+            payload.scannerTitle = scannerTitle.slice(0, 80);
           }
           await setDoc(doc(db, "shops", ownerUid, "claim_submissions", subId), payload);
           syncedToCloud = true;
