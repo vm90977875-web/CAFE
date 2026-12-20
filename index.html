@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Claim Your Cafe Offer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Playfair+Display:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FFF8F3;
+      --card: #FFFFFF;
+      --espresso: #3B1F16;
+      --espresso-soft: #5A3528;
+      --terracotta: #C85A28;
+      --terracotta-dark: #A5451A;
+      --ink: #221510;
+      --muted: #6B534A;
+      --border: #E8D7CB;
+      --sage: #1E7B57;
+      --sage-bg: #E1F7EC;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top right, #FCE9DC 0%, var(--bg) 52%);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+    }
+    .shell {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(59, 31, 22, 0.12);
+    }
+    .hero {
+      background: linear-gradient(135deg, var(--espresso) 0%, var(--espresso-soft) 100%);
+      color: #FFF;
+      padding: 28px 24px 26px;
+      text-align: center;
+    }
+    .cafe-pill {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFE0CE;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    .offer-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 42px;
+      line-height: 1.08;
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: #FFFFFF;
+    }
+    .offer-sub {
+      font-size: 14px;
+      line-height: 1.5;
+      color: #F4DDD1;
+      max-width: 320px;
+      margin: 0 auto;
+    }
+    .body { padding: 24px; }
+    .field { margin-bottom: 16px; }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--espresso);
+      margin-bottom: 6px;
+    }
+    input {
+      width: 100%;
+      padding: 13px 14px;
+      font-size: 15px;
+      font-family: inherit;
+      color: var(--ink);
+      background: #FFFBF8;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    input:focus {
+      border-color: var(--terracotta);
+      box-shadow: 0 0 0 3px rgba(200, 90, 40, 0.15);
+    }
+    .btn {
+      width: 100%;
+      padding: 15px 20px;
+      border: none;
+      border-radius: 16px;
+      background: var(--terracotta);
+      color: #FFF;
+      font-size: 16px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+    .btn:hover { background: var(--terracotta-dark); }
+    .btn:disabled { opacity: 0.65; cursor: not-allowed; }
+    .status-msg {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      display: none;
+    }
+    .status-msg.error {
+      display: block;
+      background: #FDECEA;
+      color: #A62619;
+      border: 1px solid #F7C7C1;
+    }
+    .coupon-box { text-align: center; padding: 8px 0 4px; }
+    .badge-ok {
+      display: inline-block;
+      background: var(--sage-bg);
+      color: var(--sage);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    .coupon-card {
+      background: #FFF8F2;
+      border: 2px dashed var(--terracotta);
+      border-radius: 20px;
+      padding: 20px 16px;
+      margin: 12px 0 16px;
+    }
+    .coupon-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .coupon-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--espresso);
+      letter-spacing: 1.5px;
+    }
+    .summary { font-size: 13.5px; color: var(--muted); line-height: 1.6; }
+    .hidden { display: none; }
+    .loader { text-align: center; padding: 36px 20px; color: var(--muted); font-size: 15px; }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <div id="cafeName" class="cafe-pill">CafePerks Reward</div>
+      <h1 id="offerTitle" class="offer-title">Special Offer</h1>
+      <p id="offerSubtitle" class="offer-sub">Loading live offer details...</p>
+    </section>
+
+    <section class="body">
+      <div id="loadingView" class="loader">Connecting to offer...</div>
+
+      <form id="claimForm" class="hidden" novalidate>
+        <div class="field">
+          <label for="customerName">Your Full Name</label>
+          <input id="customerName" type="text" maxlength="80" placeholder="e.g. Aarav Sharma" required />
+        </div>
+        <div class="field">
+          <label for="phoneNumber">Mobile Number</label>
+          <input id="phoneNumber" type="tel" maxlength="20" placeholder="e.g. 9876543210" required />
+        </div>
+        <div class="field">
+          <label for="birthDate">Date of Birth</label>
+          <input id="birthDate" type="date" required />
+        </div>
+        <button id="submitBtn" type="submit" class="btn">Save &amp; Claim Offer</button>
+        <div id="formError" class="status-msg error"></div>
+      </form>
+
+      <div id="manualOfferView" class="hidden">
+        <div class="field">
+          <label for="manualOfferId">Enter Cafe Offer ID</label>
+          <input id="manualOfferId" type="text" placeholder="Paste offer ID from CafePerks app" />
+        </div>
+        <button id="loadOfferBtn" type="button" class="btn">Load Offer</button>
+        <div id="manualError" class="status-msg error"></div>
+      </div>
+
+      <div id="successView" class="coupon-box hidden">
+        <div class="badge-ok">&#10003; Offer Claimed &amp; Saved</div>
+        <h2 style="font-family:'Playfair Display',serif;font-size:24px;margin-bottom:6px;">Show at the Counter</h2>
+        <div class="coupon-card">
+          <div class="coupon-label">Your Coupon Code</div>
+          <div id="claimedCode" class="coupon-code">CAFE-0000</div>
+        </div>
+        <p id="claimedSummary" class="summary"></p>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBDenxW3r3NX5GqTUowyl3IIaC-1DRSN2s",
+      authDomain: "gen-lang-client-0998447576.firebaseapp.com",
+      projectId: "gen-lang-client-0998447576"
+    };
+    const DATABASE_ID = "ai-studio-android-cafqrpro-5d82bdf1-de8e-48c0-a4d1-3f50bdb30517";
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app, DATABASE_ID);
+
+    const params = new URLSearchParams(window.location.search);
+    let currentOfferId = (params.get("offer") || "").trim();
+    let currentOffer = null;
+
+    const loadingView = document.getElementById("loadingView");
+    const claimForm = document.getElementById("claimForm");
+    const manualOfferView = document.getElementById("manualOfferView");
+    const successView = document.getElementById("successView");
+    const cafeNameEl = document.getElementById("cafeName");
+    const offerTitleEl = document.getElementById("offerTitle");
+    const offerSubtitleEl = document.getElementById("offerSubtitle");
+    const formErrorEl = document.getElementById("formError");
+    const manualErrorEl = document.getElementById("manualError");
+    const submitBtn = document.getElementById("submitBtn");
+
+    function showView(view) {
+      [loadingView, claimForm, manualOfferView, successView].forEach(v => v.classList.add("hidden"));
+      view.classList.remove("hidden");
+    }
+
+    function showClaimedCoupon(data) {
+      document.getElementById("claimedCode").textContent = data.couponCode;
+      document.getElementById("claimedSummary").textContent =
+        data.customerName + " (" + data.phoneNumber + ") • " + data.offerTitle + " at " + data.cafeName;
+      showView(successView);
+    }
+
+    async function loadOffer(offerId) {
+      if (!offerId) {
+        offerSubtitleEl.textContent = "Scan a cafe QR code or enter an offer ID below.";
+        showView(manualOfferView);
+        return;
+      }
+      showView(loadingView);
+      try {
+        const snap = await getDoc(doc(db, "offers", offerId));
+        if (!snap.exists() || snap.data().active !== true) {
+          offerTitleEl.textContent = "Offer Unavailable";
+          offerSubtitleEl.textContent = "This cafe offer has ended or could not be found.";
+          showView(manualOfferView);
+          manualErrorEl.textContent = "Offer not active. Check with the cafe staff.";
+          manualErrorEl.style.display = "block";
+          return;
+        }
+        currentOfferId = offerId;
+        currentOffer = snap.data();
+        cafeNameEl.textContent = currentOffer.cafeName || "Cafe Offer";
+        offerTitleEl.textContent = currentOffer.offerTitle || "Special Offer";
+        offerSubtitleEl.textContent = currentOffer.offerSubtitle || "Fill your details below to claim!";
+        document.title = currentOffer.offerTitle + " - " + currentOffer.cafeName;
+
+        const cached = localStorage.getItem("cafeperks_claim_" + offerId);
+        if (cached) {
+          try {
+            showClaimedCoupon(JSON.parse(cached));
+            return;
+          } catch (_) {}
+        }
+        showView(claimForm);
+      } catch (err) {
+        offerTitleEl.textContent = "Unable to Load";
+        offerSubtitleEl.textContent = "Please check your internet connection and retry.";
+        showView(manualOfferView);
+        manualErrorEl.textContent = err.message || "Failed to load offer.";
+        manualErrorEl.style.display = "block";
+      }
+    }
+
+    document.getElementById("loadOfferBtn").addEventListener("click", () => {
+      const id = document.getElementById("manualOfferId").value.trim();
+      manualErrorEl.style.display = "none";
+      loadOffer(id);
+    });
+
+    claimForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      formErrorEl.style.display = "none";
+
+      const customerName = document.getElementById("customerName").value.trim();
+      const phoneNumber = document.getElementById("phoneNumber").value.trim();
+      const birthDate = document.getElementById("birthDate").value.trim();
+
+      if (!customerName || customerName.length > 80) {
+        formErrorEl.textContent = "Please enter your full name.";
+        formErrorEl.style.display = "block";
+        return;
+      }
+      if (phoneNumber.length < 7 || phoneNumber.length > 20) {
+        formErrorEl.textContent = "Please enter a valid mobile number (7-20 digits).";
+        formErrorEl.style.display = "block";
+        return;
+      }
+      if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(birthDate)) {
+        formErrorEl.textContent = "Please select your birth date.";
+        formErrorEl.style.display = "block";
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Saving & Claiming...";
+
+      try {
+        const prefix = (currentOffer.couponPrefix || "CAFE").replace(/[^A-Za-z0-9]/g, "").slice(0, 16) || "CAFE";
+        const rand4 = Math.floor(1000 + Math.random() * 9000);
+        const couponCode = prefix + "-" + rand4;
+        const claimId = "claim_" + Date.now() + "_" + Math.floor(1000 + Math.random() * 9000);
+
+        await setDoc(doc(db, "claims", claimId), {
+          ownerId: currentOffer.ownerId,
+          offerId: currentOfferId,
+          cafeName: currentOffer.cafeName,
+          offerTitle: currentOffer.offerTitle,
+          customerName,
+          phoneNumber,
+          birthDate,
+          couponCode,
+          status: "claimed",
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+
+        const saved = {
+          couponCode,
+          customerName,
+          phoneNumber,
+          birthDate,
+          offerTitle: currentOffer.offerTitle,
+          cafeName: currentOffer.cafeName
+        };
+        localStorage.setItem("cafeperks_claim_" + currentOfferId, JSON.stringify(saved));
+        showClaimedCoupon(saved);
+      } catch (err) {
+        formErrorEl.textContent = err.message || "Could not save claim. Please try again.";
+        formErrorEl.style.display = "block";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Save & Claim Offer";
+      }
+    });
+
+    loadOffer(currentOfferId);
+  </script>
+</body>
+</html>
