@@ -1,380 +1,562 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Claim Your Cafe Offer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>RepeatLoop — Instant Discount Claim</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Playfair+Display:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #FFF8F3;
-      --card: #FFFFFF;
-      --espresso: #3B1F16;
-      --espresso-soft: #5A3528;
-      --terracotta: #C85A28;
-      --terracotta-dark: #A5451A;
-      --ink: #221510;
-      --muted: #6B534A;
-      --border: #E8D7CB;
-      --sage: #1E7B57;
-      --sage-bg: #E1F7EC;
+      --bg: #080e0c;
+      --surface: #0f1715;
+      --surface-2: #16221f;
+      --border: #263b35;
+      --text: #f1f5f3;
+      --muted: #9eb3ac;
+      --emerald: #10b981;
+      --emerald-bright: #34d399;
+      --emerald-deep: #064e3b;
+      --amber: #fbbf24;
+      --amber-bg: #451a03;
+      --wa-green: #25d366;
+      --danger: #fb7185;
+    }
+    html.light {
+      --bg: #f4f8f6;
+      --surface: #ffffff;
+      --surface-2: #e8f1ed;
+      --border: #d0e0d9;
+      --text: #0b1915;
+      --muted: #4e665e;
+      --emerald: #047857;
+      --emerald-bright: #059669;
+      --emerald-deep: #d1fae5;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --wa-green: #16a34a;
+      --danger: #e11d48;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      min-height: 100vh;
-      background: radial-gradient(circle at top right, #FCE9DC 0%, var(--bg) 52%);
       font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-      color: var(--ink);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 20px 16px;
+      padding: 16px 14px 40px;
+      transition: background 0.25s, color 0.25s;
     }
-    .shell {
-      width: 100%;
-      max-width: 440px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 28px;
-      overflow: hidden;
-      box-shadow: 0 24px 60px rgba(59, 31, 22, 0.12);
+    .container { width: 100%; max-width: 460px; display: flex; flex-direction: column; gap: 14px; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 4px;
     }
-    .hero {
-      background: linear-gradient(135deg, var(--espresso) 0%, var(--espresso-soft) 100%);
-      color: #FFF;
-      padding: 28px 24px 26px;
-      text-align: center;
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #10b981, #f59e0b);
+      display: grid; place-items: center; color: #fff; font-weight: 800; font-family: 'Outfit', sans-serif;
     }
-    .cafe-pill {
-      display: inline-block;
-      background: rgba(255, 255, 255, 0.14);
-      color: #FFE0CE;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 1.4px;
-      text-transform: uppercase;
-      padding: 6px 14px;
-      border-radius: 999px;
-      margin-bottom: 14px;
+    .brand-title { font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 16px; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+    .controls { display: flex; gap: 8px; }
+    .pill-btn {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 999px; padding: 7px 13px; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: transform 0.1s;
     }
-    .offer-title {
-      font-family: 'Playfair Display', Georgia, serif;
-      font-size: 42px;
-      line-height: 1.08;
-      font-weight: 800;
-      margin-bottom: 10px;
-      color: #FFFFFF;
+    .pill-btn:active { transform: scale(0.96); }
+    .hero-card {
+      background: linear-gradient(145deg, rgba(16,185,129,0.16), var(--surface), rgba(245,158,11,0.12));
+      border: 1px solid rgba(16,185,129,0.45);
+      border-radius: 24px; padding: 20px; text-align: center;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.22);
     }
-    .offer-sub {
-      font-size: 14px;
-      line-height: 1.5;
-      color: #F4DDD1;
-      max-width: 320px;
-      margin: 0 auto;
+    .shop-name {
+      font-family: 'Outfit', sans-serif; font-size: 21px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 6px; justify-content: center;
     }
-    .body { padding: 24px; }
-    .field { margin-bottom: 16px; }
-    label {
-      display: block;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--espresso);
-      margin-bottom: 6px;
+    .verified-dot {
+      display: inline-grid; place-items: center; width: 18px; height: 18px;
+      border-radius: 50%; background: var(--emerald); color: #fff; font-size: 11px;
+    }
+    .offer-banner {
+      margin-top: 14px; background: var(--emerald); color: #fff;
+      border-radius: 16px; padding: 14px 16px;
+    }
+    .offer-title { font-family: 'Outfit', sans-serif; font-size: 22px; font-weight: 800; }
+    .offer-sub { font-size: 12.5px; opacity: 0.92; margin-top: 4px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 22px; padding: 20px;
+    }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .field label { font-size: 13px; font-weight: 600; color: var(--text); }
+    .input-wrap {
+      display: flex; align-items: center; background: var(--surface-2);
+      border: 1.5px solid var(--border); border-radius: 14px; overflow: hidden;
+      transition: border-color 0.2s;
+    }
+    .input-wrap:focus-within { border-color: var(--emerald); }
+    .prefix {
+      padding: 0 10px 0 14px; font-family: 'JetBrains Mono', monospace;
+      font-weight: 700; font-size: 14px; color: var(--emerald-bright);
     }
     input {
-      width: 100%;
-      padding: 13px 14px;
-      font-size: 15px;
+      width: 100%; background: transparent; border: none; outline: none;
+      color: var(--text); font-size: 15px; padding: 13px 14px;
       font-family: inherit;
-      color: var(--ink);
-      background: #FFFBF8;
-      border: 1.5px solid var(--border);
-      border-radius: 14px;
-      outline: none;
-      transition: border-color .2s, box-shadow .2s;
     }
-    input:focus {
-      border-color: var(--terracotta);
-      box-shadow: 0 0 0 3px rgba(200, 90, 40, 0.15);
+    input[type="date"] { color-scheme: dark; }
+    html.light input[type="date"] { color-scheme: light; }
+    .err { color: var(--danger); font-size: 12px; margin-top: 2px; display: none; }
+    .btn-primary {
+      width: 100%; border: none; border-radius: 16px; padding: 15px 18px;
+      background: linear-gradient(135deg, #10b981, #059669); color: #fff;
+      font-family: 'Outfit', sans-serif; font-size: 17px; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 8px 22px rgba(16,185,129,0.28);
     }
-    .btn {
-      width: 100%;
-      padding: 15px 20px;
-      border: none;
-      border-radius: 16px;
-      background: var(--terracotta);
-      color: #FFF;
-      font-size: 16px;
-      font-weight: 700;
-      font-family: inherit;
-      cursor: pointer;
-      margin-top: 6px;
+    .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+    .btn-wa {
+      width: 100%; border: none; border-radius: 14px; padding: 15px 16px;
+      background: var(--wa-green); color: #fff; font-weight: 700; font-size: 15px;
+      cursor: pointer; text-decoration: none; display: flex; align-items: center;
+      justify-content: center; gap: 8px; margin-top: 14px;
     }
-    .btn:hover { background: var(--terracotta-dark); }
-    .btn:disabled { opacity: 0.65; cursor: not-allowed; }
-    .status-msg {
-      margin-top: 12px;
-      padding: 11px 14px;
-      border-radius: 12px;
-      font-size: 13.5px;
-      line-height: 1.45;
-      display: none;
+    .btn-outline {
+      width: 100%; border: 1px solid var(--border); border-radius: 14px; padding: 12px;
+      background: transparent; color: var(--text); font-weight: 600; font-size: 14px;
+      cursor: pointer; margin-top: 10px;
     }
-    .status-msg.error {
-      display: block;
-      background: #FDECEA;
-      color: #A62619;
-      border: 1px solid #F7C7C1;
+    .ticket {
+      display: none; background: var(--surface); border: 1.5px solid var(--emerald);
+      border-radius: 24px; overflow: hidden; text-align: center;
     }
-    .coupon-box { text-align: center; padding: 8px 0 4px; }
-    .badge-ok {
-      display: inline-block;
-      background: var(--sage-bg);
-      color: var(--sage);
-      font-weight: 700;
-      font-size: 13px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      margin-bottom: 14px;
+    .ticket-top { padding: 22px 20px 18px; }
+    .ticket-divider {
+      position: relative; height: 22px; display: flex; align-items: center;
     }
-    .coupon-card {
-      background: #FFF8F2;
-      border: 2px dashed var(--terracotta);
-      border-radius: 20px;
-      padding: 20px 16px;
-      margin: 12px 0 16px;
+    .ticket-divider::before {
+      content: ""; width: 100%; border-top: 2px dashed var(--border); margin: 0 18px;
     }
-    .coupon-label {
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 1.2px;
-      color: var(--muted);
-      margin-bottom: 6px;
+    .notch {
+      position: absolute; width: 22px; height: 22px; border-radius: 50%; background: var(--bg);
     }
-    .coupon-code {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 28px;
-      font-weight: 700;
-      color: var(--espresso);
-      letter-spacing: 1.5px;
+    .notch.left { left: -11px; }
+    .notch.right { right: -11px; }
+    .ticket-bottom { padding: 16px 20px 22px; }
+    .code-box {
+      background: var(--surface-2); border: 1px solid rgba(16,185,129,0.5);
+      border-radius: 16px; padding: 14px;
     }
-    .summary { font-size: 13.5px; color: var(--muted); line-height: 1.6; }
-    .hidden { display: none; }
-    .loader { text-align: center; padding: 36px 20px; color: var(--muted); font-size: 15px; }
+    .code-label { font-size: 11px; letter-spacing: 1.6px; color: var(--muted); text-transform: uppercase; }
+    .code-val {
+      font-family: 'JetBrains Mono', monospace; font-size: 27px; font-weight: 700;
+      letter-spacing: 2px; color: var(--emerald-bright); margin-top: 4px;
+    }
+    .badge {
+      display: inline-block; padding: 5px 12px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; background: var(--amber-bg); color: var(--amber);
+      margin-top: 10px;
+    }
+    .sync-pill {
+      display: inline-block; padding: 5px 12px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; background: var(--emerald-deep); color: var(--emerald-bright);
+      margin-top: 8px;
+    }
+    .note { font-size: 12px; color: var(--muted); margin-top: 10px; line-height: 1.45; }
+    #confettiCanvas {
+      position: fixed; inset: 0; pointer-events: none; z-index: 50;
+    }
   </style>
 </head>
 <body>
-  <main class="shell">
-    <section class="hero">
-      <div id="cafeName" class="cafe-pill">CafePerks Reward</div>
-      <h1 id="offerTitle" class="offer-title">Special Offer</h1>
-      <p id="offerSubtitle" class="offer-sub">Loading live offer details...</p>
-    </section>
+  <canvas id="confettiCanvas"></canvas>
+  <div class="container">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-icon">∞</div>
+        <div>
+          <div class="brand-title">RepeatLoop</div>
+          <div class="brand-sub" id="tagline">Smart QR Rewards</div>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="pill-btn" id="langBtn">हिंदी</button>
+        <button class="pill-btn" id="themeBtn">☀️</button>
+      </div>
+    </div>
 
-    <section class="body">
-      <div id="loadingView" class="loader">Connecting to offer...</div>
+    <div class="hero-card">
+      <div class="shop-name">
+        <span id="shopNameDisplay">Royal Fashion Studio</span>
+        <span class="verified-dot">✓</span>
+      </div>
+      <div class="offer-banner">
+        <div class="offer-title" id="offerBannerTitle">🎁 Instant 20% OFF on Your Bill!</div>
+        <div class="offer-sub" id="minBillDisplay" style="display:none;"></div>
+      </div>
+    </div>
 
-      <form id="claimForm" class="hidden" novalidate>
-        <div class="field">
-          <label for="customerName">Your Full Name</label>
-          <input id="customerName" type="text" maxlength="80" placeholder="e.g. Aarav Sharma" required />
+    <!-- Form Card -->
+    <form class="card" id="claimForm" novalidate>
+      <div class="field">
+        <label for="fullName" id="lblName">Full Name *</label>
+        <div class="input-wrap">
+          <input id="fullName" type="text" placeholder="e.g. Aarav Sharma" required />
         </div>
-        <div class="field">
-          <label for="phoneNumber">Mobile Number</label>
-          <input id="phoneNumber" type="tel" maxlength="20" placeholder="e.g. 9876543210" required />
-        </div>
-        <div class="field">
-          <label for="birthDate">Date of Birth</label>
-          <input id="birthDate" type="date" required />
-        </div>
-        <button id="submitBtn" type="submit" class="btn">Save &amp; Claim Offer</button>
-        <div id="formError" class="status-msg error"></div>
-      </form>
-
-      <div id="manualOfferView" class="hidden">
-        <div class="field">
-          <label for="manualOfferId">Enter Cafe Offer ID</label>
-          <input id="manualOfferId" type="text" placeholder="Paste offer ID from CafePerks app" />
-        </div>
-        <button id="loadOfferBtn" type="button" class="btn">Load Offer</button>
-        <div id="manualError" class="status-msg error"></div>
+        <div class="err" id="errName">Please enter your full name</div>
       </div>
 
-      <div id="successView" class="coupon-box hidden">
-        <div class="badge-ok">&#10003; Offer Claimed &amp; Saved</div>
-        <h2 style="font-family:'Playfair Display',serif;font-size:24px;margin-bottom:6px;">Show at the Counter</h2>
-        <div class="coupon-card">
-          <div class="coupon-label">Your Coupon Code</div>
-          <div id="claimedCode" class="coupon-code">CAFE-0000</div>
+      <div class="field">
+        <label for="phone" id="lblPhone">10-Digit WhatsApp Mobile *</label>
+        <div class="input-wrap">
+          <span class="prefix">+91</span>
+          <input id="phone" type="tel" inputmode="numeric" maxlength="14" placeholder="9876543210" required />
         </div>
-        <p id="claimedSummary" class="summary"></p>
+        <div class="err" id="errPhone">Enter a valid 10-digit Indian mobile number</div>
       </div>
-    </section>
-  </main>
+
+      <div class="field">
+        <label for="dob" id="lblDob">Date of Birth *</label>
+        <div class="input-wrap">
+          <input id="dob" type="date" required />
+        </div>
+        <div class="err" id="errDob">Please select your Date of Birth</div>
+      </div>
+
+      <div class="field">
+        <label for="anniversary" id="lblAnniv">Wedding Anniversary (Optional)</label>
+        <div class="input-wrap">
+          <input id="anniversary" type="date" />
+        </div>
+      </div>
+
+      <button type="submit" class="btn-primary" id="submitBtn">
+        <span>🎟️</span>
+        <span id="btnUnlockText">Unlock My Discount</span>
+      </button>
+    </form>
+
+    <!-- Celebratory Digital Ticket -->
+    <div class="ticket" id="ticketCard">
+      <div class="ticket-top">
+        <div style="font-size:38px;">🎉</div>
+        <h2 id="unlockedHeading" style="font-family:'Outfit',sans-serif; color:var(--emerald-bright); margin-top:6px;">Discount Unlocked!</h2>
+        <p id="ticketCustomer" style="font-size:13.5px; color:var(--muted); margin-top:4px;"></p>
+        <div class="badge" id="ticketValidity"></div>
+        <div class="sync-pill" id="syncStatusPill" style="display:none;"></div>
+      </div>
+
+      <div class="ticket-divider">
+        <div class="notch left"></div>
+        <div class="notch right"></div>
+      </div>
+
+      <div class="ticket-bottom">
+        <div class="code-box">
+          <div class="code-label" id="couponLabel">COUPON CODE</div>
+          <div class="code-val" id="ticketCode">SAVE20-0000</div>
+        </div>
+
+        <a class="btn-wa" id="waClaimBtn" href="#" target="_blank" rel="noopener">
+          <span>💬</span>
+          <span id="waClaimBtnText">Verify &amp; Claim on WhatsApp</span>
+        </a>
+        <p class="note" id="remoteNote">
+          Show the sent WhatsApp message or this coupon screen at the billing counter to get your instant discount.
+        </p>
+        <button type="button" class="btn-outline" id="resetBtn">Claim Another</button>
+      </div>
+    </div>
+  </div>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
-      getFirestore,
-      doc,
-      getDoc,
-      setDoc,
-      serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js";
+      getFirestore, doc, getDoc, setDoc, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyBDenxW3r3NX5GqTUowyl3IIaC-1DRSN2s",
-      authDomain: "gen-lang-client-0998447576.firebaseapp.com",
-      projectId: "gen-lang-client-0998447576"
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyABUoKnrfrjb2fS_RcEuQXZFVhfOpkxwsM",
+      authDomain: "gen-lang-client-0381153284.firebaseapp.com",
+      projectId: "gen-lang-client-0381153284",
+      storageBucket: "gen-lang-client-0381153284.firebasestorage.app",
+      messagingSenderId: "964237860411",
+      appId: "1:964237860411:android:2865be632dbd7a6b0d061e"
     };
-    const DATABASE_ID = "ai-studio-android-cafqrpro-5d82bdf1-de8e-48c0-a4d1-3f50bdb30517";
+    const DATABASE_ID = "ai-studio-android-repeatlo-d0529ee1-650b-4647-9af4-0dbcd7aa6623";
 
-    const app = initializeApp(firebaseConfig);
+    const app = initializeApp(FIREBASE_CONFIG);
     const db = getFirestore(app, DATABASE_ID);
 
     const params = new URLSearchParams(window.location.search);
-    let currentOfferId = (params.get("offer") || "").trim();
-    let currentOffer = null;
+    let shopName = params.get("shop") || "Royal Cafe Studio";
+    let offerText = params.get("offer") || "20% OFF";
+    let shopWa = sanitizeIndianPhone(params.get("wa") || "");
+    let minBill = parseInt(params.get("minbill") || "0", 10) || 0;
+    const ownerUid = (params.get("owner") || "").trim();
+    let lang = params.get("lang") === "hi" ? "hi" : "en";
 
-    const loadingView = document.getElementById("loadingView");
-    const claimForm = document.getElementById("claimForm");
-    const manualOfferView = document.getElementById("manualOfferView");
-    const successView = document.getElementById("successView");
-    const cafeNameEl = document.getElementById("cafeName");
-    const offerTitleEl = document.getElementById("offerTitle");
-    const offerSubtitleEl = document.getElementById("offerSubtitle");
-    const formErrorEl = document.getElementById("formError");
-    const manualErrorEl = document.getElementById("manualError");
-    const submitBtn = document.getElementById("submitBtn");
-
-    function showView(view) {
-      [loadingView, claimForm, manualOfferView, successView].forEach(v => v.classList.add("hidden"));
-      view.classList.remove("hidden");
-    }
-
-    function showClaimedCoupon(data) {
-      document.getElementById("claimedCode").textContent = data.couponCode;
-      document.getElementById("claimedSummary").textContent =
-        data.customerName + " (" + data.phoneNumber + ") • " + data.offerTitle + " at " + data.cafeName;
-      showView(successView);
-    }
-
-    async function loadOffer(offerId) {
-      if (!offerId) {
-        offerSubtitleEl.textContent = "Scan a cafe QR code or enter an offer ID below.";
-        showView(manualOfferView);
-        return;
+    const copy = {
+      en: {
+        tagline: "Smart QR Rewards",
+        langBtn: "हिंदी",
+        offerPrefix: (o) => `🎁 Instant ${o} on Your Bill!`,
+        minBill: (m) => `Valid on bills above ₹${m}`,
+        lblName: "Full Name *",
+        lblPhone: "10-Digit WhatsApp Mobile *",
+        lblDob: "Date of Birth *",
+        lblAnniv: "Wedding Anniversary (Optional)",
+        btnUnlock: "Unlock My Discount",
+        saving: "Saving...",
+        errName: "Please enter your full name",
+        errPhone: "Enter a valid 10-digit Indian mobile number",
+        errDob: "Please select your Date of Birth",
+        unlocked: "Discount Unlocked!",
+        validToday: (o) => `${o} • Valid Today`,
+        savedCloud: "✅ Synced directly to Shop Database!",
+        couponLabel: "COUPON CODE",
+        waBtn: "Verify & Claim on WhatsApp",
+        note: "Show the sent WhatsApp message or this coupon screen at the billing counter to get your instant discount.",
+        reset: "Claim Another"
+      },
+      hi: {
+        tagline: "स्मार्ट QR रिवॉर्ड्स",
+        langBtn: "EN",
+        offerPrefix: (o) => `🎁 बिल पर तुरंत ${o} पाएं!`,
+        minBill: (m) => `₹${m} से ऊपर के बिल पर मान्य`,
+        lblName: "पूरा नाम *",
+        lblPhone: "10-अंकों का WhatsApp नंबर *",
+        lblDob: "जन्मतिथि (DOB) *",
+        lblAnniv: "शादी की सालगिरह (वैकल्पिक)",
+        btnUnlock: "मेरा डिस्काउंट अनलॉक करें",
+        saving: "सेव हो रहा है...",
+        errName: "कृपया अपना पूरा नाम लिखें",
+        errPhone: "सही 10-अंकों का भारतीय मोबाइल नंबर डालें",
+        errDob: "कृपया जन्मतिथि चुनें",
+        unlocked: "डिस्काउंट अनलॉक हो गया!",
+        validToday: (o) => `${o} • आज मान्य`,
+        savedCloud: "✅ दुकान के डेटाबेस में सेव हो गया!",
+        couponLabel: "कूपन कोड",
+        waBtn: "WhatsApp पर वेरीफाई और क्लेम करें",
+        note: "तुरंत डिस्काउंट पाने के लिए बिलिंग काउंटर पर यह कूपन या WhatsApp मैसेज दिखाएं।",
+        reset: "नया क्लेम करें"
       }
-      showView(loadingView);
+    };
+
+    function sanitizeIndianPhone(raw) {
+      const digits = (raw || "").replace(/\D/g, "");
+      if (digits.length === 12 && digits.startsWith("91")) return digits.slice(2);
+      if (digits.length === 11 && digits.startsWith("0")) return digits.slice(1);
+      if (digits.length > 10) return digits.slice(-10);
+      return digits;
+    }
+
+    function isValidIndianPhone(raw) {
+      const clean = sanitizeIndianPhone(raw);
+      return /^[6-9]\d{9}$/.test(clean);
+    }
+
+    function generateCouponCode(offer) {
+      const m = (offer || "").match(/\d+/);
+      const prefix = m ? ((offer || "").includes("%") ? `SAVE${m[0].slice(0,2)}` : `FLAT${m[0].slice(0,3)}`) : "VIP";
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      return `${prefix}-${rand}`;
+    }
+
+    function renderUI() {
+      const t = copy[lang];
+      document.getElementById("tagline").textContent = t.tagline;
+      document.getElementById("langBtn").textContent = t.langBtn;
+      document.getElementById("shopNameDisplay").textContent = shopName;
+      document.getElementById("offerBannerTitle").textContent = t.offerPrefix(offerText);
+      const minEl = document.getElementById("minBillDisplay");
+      if (minBill > 0) {
+        minEl.style.display = "block";
+        minEl.textContent = t.minBill(minBill);
+      } else {
+        minEl.style.display = "none";
+      }
+      document.getElementById("lblName").textContent = t.lblName;
+      document.getElementById("lblPhone").textContent = t.lblPhone;
+      document.getElementById("lblDob").textContent = t.lblDob;
+      document.getElementById("lblAnniv").textContent = t.lblAnniv;
+      document.getElementById("btnUnlockText").textContent = t.btnUnlock;
+      document.getElementById("errName").textContent = t.errName;
+      document.getElementById("errPhone").textContent = t.errPhone;
+      document.getElementById("errDob").textContent = t.errDob;
+      document.getElementById("unlockedHeading").textContent = t.unlocked;
+      document.getElementById("couponLabel").textContent = t.couponLabel;
+      document.getElementById("waClaimBtnText").textContent = t.waBtn;
+      document.getElementById("remoteNote").textContent = t.note;
+      document.getElementById("resetBtn").textContent = t.reset;
+    }
+
+    // Fetch live offer from Firestore if owner UID is present
+    async function syncLiveShopConfig() {
+      if (!ownerUid) return;
       try {
-        const snap = await getDoc(doc(db, "offers", offerId));
-        if (!snap.exists() || snap.data().active !== true) {
-          offerTitleEl.textContent = "Offer Unavailable";
-          offerSubtitleEl.textContent = "This cafe offer has ended or could not be found.";
-          showView(manualOfferView);
-          manualErrorEl.textContent = "Offer not active. Check with the cafe staff.";
-          manualErrorEl.style.display = "block";
-          return;
+        const snap = await getDoc(doc(db, "shops", ownerUid));
+        if (snap.exists()) {
+          const data = snap.data();
+          if (data.shopName) shopName = data.shopName;
+          if (data.offerText) offerText = data.offerText;
+          if (typeof data.minBillAmount === "number") minBill = data.minBillAmount;
+          renderUI();
         }
-        currentOfferId = offerId;
-        currentOffer = snap.data();
-        cafeNameEl.textContent = currentOffer.cafeName || "Cafe Offer";
-        offerTitleEl.textContent = currentOffer.offerTitle || "Special Offer";
-        offerSubtitleEl.textContent = currentOffer.offerSubtitle || "Fill your details below to claim!";
-        document.title = currentOffer.offerTitle + " - " + currentOffer.cafeName;
-
-        const cached = localStorage.getItem("cafeperks_claim_" + offerId);
-        if (cached) {
-          try {
-            showClaimedCoupon(JSON.parse(cached));
-            return;
-          } catch (_) {}
-        }
-        showView(claimForm);
-      } catch (err) {
-        offerTitleEl.textContent = "Unable to Load";
-        offerSubtitleEl.textContent = "Please check your internet connection and retry.";
-        showView(manualOfferView);
-        manualErrorEl.textContent = err.message || "Failed to load offer.";
-        manualErrorEl.style.display = "block";
+      } catch (e) {
+        console.warn("Using URL shop config fallback:", e);
       }
     }
 
-    document.getElementById("loadOfferBtn").addEventListener("click", () => {
-      const id = document.getElementById("manualOfferId").value.trim();
-      manualErrorEl.style.display = "none";
-      loadOffer(id);
+    document.getElementById("langBtn").addEventListener("click", () => {
+      lang = lang === "en" ? "hi" : "en";
+      renderUI();
     });
 
-    claimForm.addEventListener("submit", async (e) => {
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      const html = document.documentElement;
+      const isLight = html.classList.toggle("light");
+      document.getElementById("themeBtn").textContent = isLight ? "🌙" : "☀️";
+    });
+
+    document.getElementById("claimForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      formErrorEl.style.display = "none";
+      const name = document.getElementById("fullName").value.trim();
+      const rawPhone = document.getElementById("phone").value;
+      const dob = document.getElementById("dob").value;
+      const anniv = document.getElementById("anniversary").value;
 
-      const customerName = document.getElementById("customerName").value.trim();
-      const phoneNumber = document.getElementById("phoneNumber").value.trim();
-      const birthDate = document.getElementById("birthDate").value.trim();
+      const okName = name.length >= 2;
+      const okPhone = isValidIndianPhone(rawPhone);
+      const okDob = /^\d{4}-\d{2}-\d{2}$/.test(dob);
 
-      if (!customerName || customerName.length > 80) {
-        formErrorEl.textContent = "Please enter your full name.";
-        formErrorEl.style.display = "block";
-        return;
+      document.getElementById("errName").style.display = okName ? "none" : "block";
+      document.getElementById("errPhone").style.display = okPhone ? "none" : "block";
+      document.getElementById("errDob").style.display = okDob ? "none" : "block";
+
+      if (!okName || !okPhone || !okDob) return;
+
+      const cleanPhone = sanitizeIndianPhone(rawPhone);
+      const code = generateCouponCode(offerText);
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+      document.getElementById("btnUnlockText").textContent = copy[lang].saving;
+
+      let syncedToCloud = false;
+      if (ownerUid) {
+        try {
+          const subId = `web_${cleanPhone}_${Date.now()}`;
+          const payload = {
+            name: name.slice(0, 80),
+            phone: cleanPhone,
+            dob,
+            couponCode: code.slice(0, 32),
+            offerText: (offerText || "20% OFF").slice(0, 60),
+            shopName: (shopName || "My Shop").slice(0, 80),
+            processed: false,
+            createdAt: serverTimestamp()
+          };
+          if (anniv && /^\d{4}-\d{2}-\d{2}$/.test(anniv)) {
+            payload.anniversary = anniv;
+          }
+          await setDoc(doc(db, "shops", ownerUid, "claim_submissions", subId), payload);
+          syncedToCloud = true;
+        } catch (err) {
+          console.error("Firestore claim write failed:", err);
+        }
       }
-      if (phoneNumber.length < 7 || phoneNumber.length > 20) {
-        formErrorEl.textContent = "Please enter a valid mobile number (7-20 digits).";
-        formErrorEl.style.display = "block";
-        return;
+
+      btn.disabled = false;
+      document.getElementById("btnUnlockText").textContent = copy[lang].btnUnlock;
+
+      // Show Ticket
+      document.getElementById("claimForm").style.display = "none";
+      document.getElementById("ticketCard").style.display = "block";
+      document.getElementById("ticketCustomer").textContent = `${name} • +91 ${cleanPhone}`;
+      document.getElementById("ticketValidity").textContent = copy[lang].validToday(offerText);
+      document.getElementById("ticketCode").textContent = code;
+
+      const syncPill = document.getElementById("syncStatusPill");
+      if (syncedToCloud) {
+        syncPill.style.display = "inline-block";
+        syncPill.textContent = copy[lang].savedCloud;
+      } else {
+        syncPill.style.display = "none";
       }
-      if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(birthDate)) {
-        formErrorEl.textContent = "Please select your birth date.";
-        formErrorEl.style.display = "block";
-        return;
+
+      const waBtn = document.getElementById("waClaimBtn");
+      if (shopWa && isValidIndianPhone(shopWa)) {
+        const parts = [
+          "🎁 DISCOUNT CLAIM",
+          `Shop: ${shopName}`,
+          `Name: ${name}`,
+          `Phone: ${cleanPhone}`,
+          `DOB: ${dob}`
+        ];
+        if (anniv) parts.push(`Anniversary: ${anniv}`);
+        parts.push(`Code: ${code}`);
+        parts.push(`Offer: ${offerText}`);
+        const msg = parts.join(" | ");
+        waBtn.href = `https://wa.me/91${shopWa}?text=${encodeURIComponent(msg)}`;
+        waBtn.style.display = "flex";
+      } else {
+        waBtn.style.display = "none";
       }
 
-      submitBtn.disabled = true;
-      submitBtn.textContent = "Saving & Claiming...";
-
-      try {
-        const prefix = (currentOffer.couponPrefix || "CAFE").replace(/[^A-Za-z0-9]/g, "").slice(0, 16) || "CAFE";
-        const rand4 = Math.floor(1000 + Math.random() * 9000);
-        const couponCode = prefix + "-" + rand4;
-        const claimId = "claim_" + Date.now() + "_" + Math.floor(1000 + Math.random() * 9000);
-
-        await setDoc(doc(db, "claims", claimId), {
-          ownerId: currentOffer.ownerId,
-          offerId: currentOfferId,
-          cafeName: currentOffer.cafeName,
-          offerTitle: currentOffer.offerTitle,
-          customerName,
-          phoneNumber,
-          birthDate,
-          couponCode,
-          status: "claimed",
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp()
-        });
-
-        const saved = {
-          couponCode,
-          customerName,
-          phoneNumber,
-          birthDate,
-          offerTitle: currentOffer.offerTitle,
-          cafeName: currentOffer.cafeName
-        };
-        localStorage.setItem("cafeperks_claim_" + currentOfferId, JSON.stringify(saved));
-        showClaimedCoupon(saved);
-      } catch (err) {
-        formErrorEl.textContent = err.message || "Could not save claim. Please try again.";
-        formErrorEl.style.display = "block";
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = "Save & Claim Offer";
-      }
+      launchConfetti();
     });
 
-    loadOffer(currentOfferId);
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      document.getElementById("claimForm").reset();
+      document.getElementById("ticketCard").style.display = "none";
+      document.getElementById("claimForm").style.display = "block";
+    });
+
+    function launchConfetti() {
+      const canvas = document.getElementById("confettiCanvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ["#10b981", "#fbbf24", "#34d399", "#38bdf8", "#f472b6"];
+      const particles = Array.from({ length: 50 }, () => ({
+        x: canvas.width / 2,
+        y: canvas.height * 0.28,
+        vx: (Math.random() - 0.5) * 10,
+        vy: Math.random() * -10 - 2,
+        size: Math.random() * 6 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        alpha: 1
+      }));
+      let frame = 0;
+      function tick() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.35;
+          p.alpha = Math.max(0, 1 - frame / 65);
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        frame++;
+        if (frame < 70) requestAnimationFrame(tick);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      tick();
+    }
+
+    renderUI();
+    syncLiveShopConfig();
   </script>
 </body>
 </html>
