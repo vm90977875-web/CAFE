@@ -94,6 +94,17 @@
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 22px; padding: 20px;
     }
+    .connect-card {
+      background: var(--surface); border: 1px dashed var(--amber);
+      border-radius: 18px; padding: 14px 16px; display: none;
+      flex-direction: column; gap: 10px;
+    }
+    .connect-row { display: flex; gap: 8px; }
+    .btn-connect {
+      border: none; border-radius: 12px; padding: 0 16px;
+      background: var(--emerald); color: #fff; font-weight: 700; cursor: pointer;
+      white-space: nowrap;
+    }
     .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
     .field label { font-size: 13px; font-weight: 600; color: var(--text); }
     .input-wrap {
@@ -169,6 +180,9 @@
       font-size: 12px; font-weight: 600; background: var(--emerald-deep); color: var(--emerald-bright);
       margin-top: 8px;
     }
+    .sync-warn {
+      background: var(--amber-bg); color: var(--amber);
+    }
     .note { font-size: 12px; color: var(--muted); margin-top: 10px; line-height: 1.45; }
     #confettiCanvas {
       position: fixed; inset: 0; pointer-events: none; z-index: 50;
@@ -192,6 +206,21 @@
       </div>
     </div>
 
+    <!-- Shop Code Linking Helper when opened directly without QR URL params -->
+    <div class="connect-card" id="connectCard">
+      <div style="font-size:13px; font-weight:700;" id="connectTitle">Link Shop App (One-Time Setup)</div>
+      <div style="font-size:12px; color:var(--muted);" id="connectDesc">
+        Enter the 6-character Shop Sync Code from your RepeatLoop app Settings so form entries appear live in your CRM:
+      </div>
+      <div class="connect-row">
+        <div class="input-wrap" style="flex:1;">
+          <input id="shopCodeInput" type="text" maxlength="16" placeholder="e.g. RL7K9M" style="text-transform:uppercase; font-family:'JetBrains Mono', monospace; padding:10px 12px;" />
+        </div>
+        <button type="button" class="btn-connect" id="connectShopBtn">Connect</button>
+      </div>
+      <div class="err" id="connectErr">Shop code not found. Check Settings in your RepeatLoop app.</div>
+    </div>
+
     <div class="hero-card">
       <div class="shop-name">
         <span id="shopNameDisplay">Our Shop</span>
@@ -202,6 +231,7 @@
         <div class="offer-title" id="offerBannerTitle">🎁 Instant 20% OFF on Your Bill!</div>
         <div class="offer-sub" id="minBillDisplay" style="display:none;"></div>
       </div>
+      <div id="linkedPill" class="sync-pill" style="display:none; margin-top:10px;"></div>
     </div>
 
     <!-- Form Card -->
@@ -296,24 +326,45 @@
     const app = initializeApp(FIREBASE_CONFIG);
     const db = getFirestore(app, DATABASE_ID);
 
+    const LS_OWNER = "repeatloop_owner_uid";
+    const LS_CODE = "repeatloop_shop_code";
+    const LS_SHOP = "repeatloop_shop_name";
+
     const params = new URLSearchParams(window.location.search);
     const hasExplicitOffer = params.has("offer");
     const hasExplicitMinBill = params.has("minbill");
-    let shopName = params.get("shop") || "Our Shop";
+
+    let shopName = params.get("shop") || localStorage.getItem(LS_SHOP) || "Our Shop";
     let offerText = params.get("offer") || "20% OFF";
     let shopWa = sanitizeIndianPhone(params.get("wa") || "");
     let minBill = parseInt(params.get("minbill") || "0", 10) || 0;
-    const ownerUid = (params.get("owner") || "").trim();
+    let ownerUid = (params.get("owner") || localStorage.getItem(LS_OWNER) || "").trim();
+    let shopCodeParam = (params.get("code") || localStorage.getItem(LS_CODE) || "").trim().toUpperCase();
     const scannerId = (params.get("scanner") || "").trim();
     let scannerTitle = (params.get("sname") || "").trim();
     let couponPrefix = (params.get("prefix") || "").trim().toUpperCase();
     let scannerPaused = false;
     let lang = params.get("lang") === "hi" ? "hi" : "en";
 
+    if (params.get("owner")) {
+      localStorage.setItem(LS_OWNER, ownerUid);
+    }
+    if (params.get("code")) {
+      localStorage.setItem(LS_CODE, shopCodeParam);
+    }
+    if (params.get("shop")) {
+      localStorage.setItem(LS_SHOP, shopName);
+    }
+
     const copy = {
       en: {
         tagline: "Smart QR Rewards",
         langBtn: "हिंदी",
+        connectTitle: "Link Shop App (One-Time Setup)",
+        connectDesc: "Enter the 6-character Shop Sync Code from RepeatLoop app Settings so form entries appear live in your CRM:",
+        connectBtn: "Connect",
+        connectErr: "Shop code not found. Check Settings in your RepeatLoop app.",
+        linkedBadge: (c) => `● Connected to Shop ${c ? `(${c})` : ""}`,
         offerPrefix: (o) => `🎁 Instant ${o} on Your Bill!`,
         minBill: (m) => `Valid on bills above ₹${m}`,
         lblName: "Full Name *",
@@ -327,7 +378,8 @@
         errDob: "Please select your Date of Birth",
         unlocked: "Discount Unlocked!",
         validToday: (o) => `${o} • Valid Today`,
-        savedCloud: "✅ Synced directly to Shop Database!",
+        savedCloud: "✅ Synced live to Shop App & Database!",
+        notLinkedWarn: "⚠️ Shop not linked yet — enter Shop Sync Code above or scan QR from the app.",
         couponLabel: "COUPON CODE",
         waBtn: "Verify & Claim on WhatsApp",
         note: "Show the sent WhatsApp message or this coupon screen at the billing counter to get your instant discount.",
@@ -336,6 +388,11 @@
       hi: {
         tagline: "स्मार्ट QR रिवॉर्ड्स",
         langBtn: "EN",
+        connectTitle: "दुकान ऐप से जोड़ें (सिर्फ एक बार)",
+        connectDesc: "RepeatLoop ऐप की Settings से 6-अक्षरों का Shop Sync Code डालें ताकि हर फॉर्म सीधे आपके CRM में दिखे:",
+        connectBtn: "जोड़ें",
+        connectErr: "कोड नहीं मिला। कृपया ऐप की Settings में शॉप कोड जांचें।",
+        linkedBadge: (c) => `● दुकान ऐप से जुड़ा है ${c ? `(${c})` : ""}`,
         offerPrefix: (o) => `🎁 बिल पर तुरंत ${o} पाएं!`,
         minBill: (m) => `₹${m} से ऊपर के बिल पर मान्य`,
         lblName: "पूरा नाम *",
@@ -349,7 +406,8 @@
         errDob: "कृपया जन्मतिथि चुनें",
         unlocked: "डिस्काउंट अनलॉक हो गया!",
         validToday: (o) => `${o} • आज मान्य`,
-        savedCloud: "✅ दुकान के डेटाबेस में सेव हो गया!",
+        savedCloud: "✅ दुकान के ऐप और डेटाबेस में सेव हो गया!",
+        notLinkedWarn: "⚠️ दुकान कोड जुड़ा नहीं है — कृपया ऊपर Shop Sync Code डालें।",
         couponLabel: "कूपन कोड",
         waBtn: "WhatsApp पर वेरीफाई और क्लेम करें",
         note: "तुरंत डिस्काउंट पाने के लिए बिलिंग काउंटर पर यह कूपन या WhatsApp मैसेज दिखाएं।",
@@ -384,6 +442,22 @@
       const t = copy[lang];
       document.getElementById("tagline").textContent = t.tagline;
       document.getElementById("langBtn").textContent = t.langBtn;
+      document.getElementById("connectTitle").textContent = t.connectTitle;
+      document.getElementById("connectDesc").textContent = t.connectDesc;
+      document.getElementById("connectShopBtn").textContent = t.connectBtn;
+      document.getElementById("connectErr").textContent = t.connectErr;
+
+      const connectCard = document.getElementById("connectCard");
+      const linkedPill = document.getElementById("linkedPill");
+      if (ownerUid) {
+        connectCard.style.display = "none";
+        linkedPill.style.display = "inline-block";
+        linkedPill.textContent = t.linkedBadge(shopCodeParam);
+      } else {
+        connectCard.style.display = "flex";
+        linkedPill.style.display = "none";
+      }
+
       document.getElementById("shopNameDisplay").textContent = shopName;
       const badgeEl = document.getElementById("scannerBadge");
       if (scannerTitle) {
@@ -422,13 +496,47 @@
       document.getElementById("resetBtn").textContent = t.reset;
     }
 
+    async function resolveShopCode(codeRaw) {
+      const clean = (codeRaw || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+      if (clean.length < 4) return false;
+      try {
+        const snap = await getDoc(doc(db, "shop_codes", clean));
+        if (!snap.exists()) return false;
+        const data = snap.data();
+        if (!data.ownerId) return false;
+        ownerUid = data.ownerId;
+        shopCodeParam = clean;
+        if (data.shopName) shopName = data.shopName;
+        if (!hasExplicitOffer && data.offerText) offerText = data.offerText;
+        if (!hasExplicitMinBill && typeof data.minBillAmount === "number") minBill = data.minBillAmount;
+
+        localStorage.setItem(LS_OWNER, ownerUid);
+        localStorage.setItem(LS_CODE, clean);
+        localStorage.setItem(LS_SHOP, shopName);
+        renderUI();
+        return true;
+      } catch (err) {
+        console.warn("Shop code lookup failed:", err);
+        return false;
+      }
+    }
+
     async function syncLiveShopConfig() {
-      if (!ownerUid) return;
+      if (!ownerUid && shopCodeParam) {
+        await resolveShopCode(shopCodeParam);
+      }
+      if (!ownerUid) {
+        renderUI();
+        return;
+      }
       try {
         const snap = await getDoc(doc(db, "shops", ownerUid));
         if (snap.exists()) {
           const data = snap.data();
-          if (data.shopName) shopName = data.shopName;
+          if (data.shopName) {
+            shopName = data.shopName;
+            localStorage.setItem(LS_SHOP, shopName);
+          }
           if (!hasExplicitOffer && data.offerText) offerText = data.offerText;
           if (!hasExplicitMinBill && typeof data.minBillAmount === "number") minBill = data.minBillAmount;
         }
@@ -445,9 +553,21 @@
         }
         renderUI();
       } catch (e) {
-        console.warn("Using URL shop config fallback:", e);
+        console.warn("Using URL/cached shop config fallback:", e);
       }
     }
+
+    document.getElementById("connectShopBtn").addEventListener("click", async () => {
+      const codeVal = document.getElementById("shopCodeInput").value;
+      const errEl = document.getElementById("connectErr");
+      errEl.style.display = "none";
+      const ok = await resolveShopCode(codeVal);
+      if (ok) {
+        await syncLiveShopConfig();
+      } else {
+        errEl.style.display = "block";
+      }
+    });
 
     document.getElementById("langBtn").addEventListener("click", () => {
       lang = lang === "en" ? "hi" : "en";
@@ -484,6 +604,7 @@
       document.getElementById("btnUnlockText").textContent = copy[lang].saving;
 
       let syncedToCloud = false;
+      let syncFailureMsg = "";
       if (ownerUid) {
         try {
           const subId = `web_${cleanPhone}_${Date.now()}`;
@@ -510,6 +631,7 @@
           syncedToCloud = true;
         } catch (err) {
           console.error("Firestore claim write failed:", err);
+          syncFailureMsg = err?.message || "Sync failed";
         }
       }
 
@@ -524,11 +646,16 @@
       document.getElementById("ticketCode").textContent = code;
 
       const syncPill = document.getElementById("syncStatusPill");
+      syncPill.style.display = "inline-block";
       if (syncedToCloud) {
-        syncPill.style.display = "inline-block";
+        syncPill.className = "sync-pill";
         syncPill.textContent = copy[lang].savedCloud;
+      } else if (!ownerUid) {
+        syncPill.className = "sync-pill sync-warn";
+        syncPill.textContent = copy[lang].notLinkedWarn;
       } else {
-        syncPill.style.display = "none";
+        syncPill.className = "sync-pill sync-warn";
+        syncPill.textContent = `⚠️ ${syncFailureMsg}`;
       }
 
       const waBtn = document.getElementById("waClaimBtn");
